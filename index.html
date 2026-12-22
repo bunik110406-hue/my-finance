@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Финансы" />
+  <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Мои финансы</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --card-glass: rgba(255, 255, 255, 0.86);
+      --secondary: #edf0f4;
+      --border: rgba(15, 23, 42, 0.09);
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-fg: #ffffff;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      --c-sim: #3b82f6;
+      --c-save: #16a34a;
+      --c-food: #f59e0b;
+      --c-free: #8b5cf6;
+      --c-gift: #ec4899;
+      --c-debt: #ef4444;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0d1117;
+        --card: #161b22;
+        --card-glass: rgba(22, 27, 34, 0.84);
+        --secondary: #21262d;
+        --border: rgba(240, 246, 252, 0.1);
+        --fg: #f0f6fc;
+        --muted: #8b949e;
+        --primary: #14b8a6;
+        --primary-fg: #042f2e;
+        --success: #3fb950;
+        --warning: #d29922;
+        --error: #f85149;
+        --c-sim: #60a5fa;
+        --c-save: #34d399;
+        --c-food: #fbbf24;
+        --c-free: #a78bfa;
+        --c-gift: #f472b6;
+        --c-debt: #f87171;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-glass: rgba(22, 27, 34, 0.84);
+      --secondary: #21262d;
+      --border: rgba(240, 246, 252, 0.1);
+      --fg: #f0f6fc;
+      --muted: #8b949e;
+      --primary: #14b8a6;
+      --primary-fg: #042f2e;
+      --success: #3fb950;
+      --warning: #d29922;
+      --error: #f85149;
+      --c-sim: #60a5fa;
+      --c-save: #34d399;
+      --c-food: #fbbf24;
+      --c-free: #a78bfa;
+      --c-gift: #f472b6;
+      --c-debt: #f87171;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 92px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hidden { display: none !important; }
+    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+    .muted { color: var(--muted); }
+    .text-ok { color: var(--success); }
+    .text-warn { color: var(--warning); }
+    .text-err { color: var(--error); }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      padding: 9px 13px;
+      border-radius: 12px;
+    }
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 12px;
+    }
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--error);
+      border: 1px solid var(--error);
+      padding: 10px 12px;
+      border-radius: 12px;
+      width: 100%;
+    }
+    .btn-full { width: 100%; padding: 12px; font-size: 14px; border-radius: 14px; }
+    .btn-chip {
+      background: var(--secondary);
+      color: var(--fg);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Month pills */
+    .months {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .months::-webkit-scrollbar { display: none; }
+    .month-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .month-pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title { margin: 0; font-size: 14px; font-weight: 700; }
+    .card-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* Hero */
+    .hero-val {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+    .hero-right { text-align: right; }
+    .hero-badge {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    /* Stacked bar */
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--secondary);
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-track.thin { height: 8px; }
+    .bar-seg { height: 100%; transition: width 0.2s ease; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+
+    /* KPI grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .text-right { text-align: right; }
+
+    /* Fixed chips */
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .fix-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--secondary);
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    /* Sliders */
+    .slider-block { display: flex; flex-direction: column; gap: 7px; }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .slider-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .slider-val { font-size: 14px; font-weight: 700; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--secondary);
+      outline: none;
+      margin: 2px 0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--thumb, var(--primary));
+      border: 3px solid var(--card);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--thumb, var(--primary));
+      border: 3px solid var(--card);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .alert-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid var(--error);
+      color: var(--error);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .link-btn {
+      background: transparent;
+      color: inherit;
+      text-decoration: underline;
+      padding: 0;
+    }
+
+    /* Timeline */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .tl-cell {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .tl-cell.done { border-color: var(--success); }
+    .tl-val { font-weight: 700; margin: 2px 0; }
+
+    /* Lists */
+    .list { display: flex; flex-direction: column; }
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .list-row:first-child { border-top: none; padding-top: 2px; }
+    .list-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .list-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .list-sub { font-size: 12px; color: var(--muted); }
+    .list-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .del-btn {
+      background: var(--secondary);
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .empty { font-size: 12px; color: var(--muted); text-align: center; padding: 14px 0; margin: 0; }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+    input[type="number"]:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--primary);
+    }
+    .theme-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .theme-pill {
+      padding: 9px 6px;
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .theme-pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 6px 10px calc(env(safe-area-inset-bottom) + 8px);
+      z-index: 30;
+    }
+    .nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 700;
+      background: var(--secondary);
+    }
+    .nav-btn svg { width: 21px; height: 21px; }
+
+    /* Modal / Bottom Sheet */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 560px) {
+      .backdrop { align-items: center; padding: 16px; }
+      .sheet { border-radius: 22px !important; border: 1px solid var(--border); }
+    }
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(env(safe-area-inset-bottom) + 20px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; }
+    .sheet-title { margin: 0; font-size: 17px; font-weight: 700; }
+    .sheet-form { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--fg);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 60;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .tabs-view { display: flex; flex-direction: column; gap: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1 class="title">Мои финансы</h1>
+        <p id="header-sub" class="subtitle">Доход 506 € · з/п 31-го</p>
+      </div>
+      <div class="header-actions">
+        <button id="open-exp-btn" type="button" class="btn-secondary">− Трата</button>
+        <button id="open-inc-btn" type="button" class="btn-primary">+ Доход</button>
+      </div>
+    </header>
+
+    <div id="month-strip" class="months"></div>
+
+    <!-- OVERVIEW -->
+    <main id="view-overview" class="tabs-view">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <div class="kpi-label">Свободно себе (<span id="hero-month-name">январь</span>)</div>
+            <div id="hero-free" class="hero-val mono">16 €</div>
+          </div>
+          <div class="hero-right">
+            <div class="kpi-label">Весь доход</div>
+            <div id="hero-income" class="kpi-val mono">506 €</div>
+            <div id="hero-extra-badge" class="hero-badge hidden"></div>
+          </div>
+        </div>
+
+        <div id="alloc-bar" class="bar-track"></div>
+        <div id="alloc-legend" class="legend"></div>
+
+        <div class="kpi-grid">
+          <div>
+            <div class="kpi-label">Еда / день</div>
+            <div id="kpi-food-day" class="kpi-val mono">5.8 €</div>
+          </div>
+          <div>
+            <div class="kpi-label">В копилке</div>
+            <div id="kpi-savings-total" class="kpi-val mono text-ok">0 €</div>
+          </div>
+          <div class="text-right">
+            <div class="kpi-label">Потрачено</div>
+            <div id="kpi-spent-month" class="kpi-val mono">0 €</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Обязательные в этом месяце</h2>
+          <span id="fixed-total" class="kpi-label mono">310 €</span>
+        </div>
+        <div id="fixed-chips" class="chips-wrap"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Распределение ползунками</h2>
+          <span class="kpi-label">Автосохранение</span>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-row">
+            <span class="slider-label"><span class="dot" style="background:var(--c-food)"></span>Еда</span>
+            <span class="mono"><strong id="lbl-food" class="slider-val">180 €</strong> <span id="lbl-food-sub" class="muted">· 5.8 €/д</span></span>
+          </div>
+          <input id="sl-food" type="range" min="80" max="320" step="1" value="180" style="--thumb:var(--c-food)" />
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-row">
+            <span class="slider-label"><span class="dot" style="background:var(--c-debt)"></span>Отдать в долг</span>
+            <div style="display:flex;align-items:center;gap:5px">
+              <button type="button" id="chip-4x" class="btn-chip">4×</button>
+              <button type="button" id="chip-5x" class="btn-chip">5×</button>
+              <strong id="lbl-debt" class="slider-val mono">0 €</strong>
+            </div>
+          </div>
+          <input id="sl-debt" type="range" min="0" max="350" step="5" value="0" style="--thumb:var(--c-debt)" />
+          <div id="debt-slider-note" class="kpi-label"></div>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-row">
+            <span class="slider-label"><span class="dot" style="background:var(--c-save)"></span>В копилку (план)</span>
+            <strong id="lbl-save" class="slider-val mono">0 €</strong>
+          </div>
+          <input id="sl-save" type="range" min="0" max="300" step="5" value="0" style="--thumb:var(--c-save)" />
+        </div>
+
+        <div id="overbudget-alert" class="alert-box hidden">
+          <span id="overbudget-text">Не хватает 0 €</span>
+          <button type="button" id="auto-fit-btn" class="link-btn">Подогнать</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Долг — <span id="debt-goal-lbl">700 €</span></h2>
+            <p id="debt-status-text" class="card-sub">Нужно закрыть до лета (1 июня)</p>
+          </div>
+          <button id="pay-debt-btn" type="button" class="btn-secondary">Внести платёж</button>
+        </div>
+
+        <div>
+          <div class="slider-row mono" style="margin-bottom:6px">
+            <span class="muted">Отдано: <strong id="debt-paid-lbl" style="color:var(--fg)">0 €</strong></span>
+            <span>Осталось: <strong id="debt-left-lbl">700 €</strong></span>
+          </div>
+          <div class="bar-track">
+            <div id="debt-prog-bar" class="bar-seg" style="width:0%;background:var(--c-save)"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="kpi-label" style="margin-bottom:6px">Прогноз по зарплатам до лета:</div>
+          <div id="debt-timeline" class="timeline"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- EXPENSES -->
+    <main id="view-expenses" class="tabs-view hidden">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Бюджет трат (<span id="exp-month-name">январь</span>)</h2>
+            <p class="card-sub">Остаток по категориям</p>
+          </div>
+          <button id="exp-add-inline" type="button" class="btn-primary">+ Трата</button>
+        </div>
+        <div id="exp-cat-bars" style="display:flex;flex-direction:column;gap:12px"></div>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">История трат</h3>
+        <div id="exp-list" class="list"></div>
+      </section>
+    </main>
+
+    <!-- INCOME -->
+    <main id="view-income" class="tabs-view hidden">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Дополнительный доход</h2>
+            <p class="card-sub">Подработка, подарки, кэшбек — всё сюда</p>
+          </div>
+          <button id="inc-add-inline" type="button" class="btn-primary">+ Добавить</button>
+        </div>
+        <div class="kpi-grid">
+          <div>
+            <div class="kpi-label">В этом мес.</div>
+            <div id="inc-stat-month" class="kpi-val mono text-ok">0 €</div>
+          </div>
+          <div>
+            <div class="kpi-label">Ушло в долг</div>
+            <div id="inc-stat-debt" class="kpi-val mono">0 €</div>
+          </div>
+          <div class="text-right">
+            <div class="kpi-label">Всего доп.</div>
+            <div id="inc-stat-all" class="kpi-val mono">0 €</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">Все поступления</h3>
+        <div id="inc-list" class="list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3 class="card-title">Платежи по долгу</h3>
+          <button id="debt-pay-inline" type="button" class="btn-chip">+ Внести</button>
+        </div>
+        <div id="debt-payments-list" class="list"></div>
+      </section>
+    </main>
+
+    <!-- SETTINGS -->
+    <main id="view-settings" class="tabs-view hidden">
+      <section class="card">
+        <h2 class="card-title">Основные параметры</h2>
+        <div class="form-grid">
+          <label class="field">Зарплата (€)
+            <input id="set-salary" type="number" min="0" step="1" class="mono" />
+          </label>
+          <label class="field">Симка / мес (€)
+            <input id="set-sim" type="number" min="0" step="1" class="mono" />
+          </label>
+          <label class="field">Всего долг (€)
+            <input id="set-debt" type="number" min="0" step="1" class="mono" />
+          </label>
+          <label class="field">День зарплаты
+            <input id="set-payday" type="number" min="1" max="31" step="1" class="mono" />
+          </label>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px">
+          <div class="kpi-label" style="font-weight:600">Разовые траты в январе</div>
+          <div class="form-grid">
+            <label class="field">Кредит (€)
+              <input id="set-credit" type="number" min="0" step="1" class="mono" />
+            </label>
+            <label class="field">Подарок / ДР (€)
+              <input id="set-mom" type="number" min="0" step="1" class="mono" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Тема оформления</h2>
+        <div class="theme-pills">
+          <button type="button" data-theme="auto" class="theme-pill">Авто</button>
+          <button type="button" data-theme="light" class="theme-pill">Светлая</button>
+          <button type="button" data-theme="dark" class="theme-pill">Тёмная</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Данные</h2>
+        <button id="copy-summary-btn" type="button" class="btn-secondary btn-full">Скопировать сводку текстом</button>
+        <button id="reset-all-btn" type="button" class="btn-danger-outline">Сбросить всё к начальным цифрам</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button type="button" data-nav="overview" class="nav-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Обзор</span>
+      </button>
+      <button type="button" data-nav="expenses" class="nav-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span>Траты</span>
+      </button>
+      <button type="button" data-nav="income" class="nav-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <span>Доходы</span>
+      </button>
+      <button type="button" data-nav="settings" class="nav-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Настройки</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal -->
+  <div id="modal-backdrop" class="backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="modal-title" class="sheet-title">Добавить</h3>
+        <button id="modal-close" type="button" class="btn-chip">Закрыть</button>
+      </div>
+      <form id="modal-form" class="sheet-form">
+        <label class="field">Сумма (€)
+          <input id="m-amount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="Например: 50" class="mono" />
+        </label>
+        <label id="m-cat-wrap" class="field">
+          <span id="m-cat-label">Категория</span>
+          <select id="m-cat"></select>
+        </label>
+        <label class="field">Комментарий (необязательно)
+          <input id="m-note" type="text" placeholder="Например: подработка, продукты" />
+        </label>
+        <button type="submit" class="btn-primary btn-full">Сохранить</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="confirm-backdrop" class="backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 class="sheet-title">Сбросить все данные?</h3>
+        <button id="confirm-cancel" type="button" class="btn-chip">Отмена</button>
+      </div>
+      <p class="card-sub" style="margin:0">История трат, доходов и платежей очистится, а базовые цифры вернутся к исходным.</p>
+      <button id="confirm-ok" type="button" class="btn-danger-outline">Да, сбросить</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY = 'my_finance_pwa_v1';
+
+    const MONTHS = [
+      { id: '2027-01', short: 'Янв', name: 'январь',  days: 31 },
+      { id: '2027-02', short: 'Фев', name: 'февраль', days: 28 },
+      { id: '2027-03', short: 'Мар', name: 'март',    days: 31 },
+      { id: '2027-04', short: 'Апр', name: 'апрель',  days: 30 },
+      { id: '2027-05', short: 'Май', name: 'май',     days: 31 },
+    ];
+
+    const EXP_CATS = [
+      { key: 'food',  label: 'Еда',             color: 'var(--c-food)' },
+      { key: 'free',  label: 'Личное / мелочи', color: 'var(--c-free)' },
+      { key: 'sim',   label: 'Симка',           color: 'var(--c-sim)' },
+      { key: 'fixed', label: 'Кредит / ДР',     color: 'var(--c-gift)' },
+    ];
+
+    function makeDefaultState() {
+      return {
+        nav: 'overview',
+        monthId: '2027-01',
+        theme: 'auto',
+        settings: {
+          salary: 506,
+          sim: 10,
+          debtTotal: 700,
+          payday: 31,
+          janCredit: 200,
+          janMom: 100,
+        },
+        plans: {
+          '2027-01': { food: 180, debt: 0,   save: 0 },
+          '2027-02': { food: 180, debt: 175, save: 0 },
+          '2027-03': { food: 180, debt: 175, save: 0 },
+          '2027-04': { food: 180, debt: 175, save: 0 },
+          '2027-05': { food: 180, debt: 175, save: 0 },
+        },
+        incomes: [],
+        expenses: [],
+        debtPayments: [],
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return makeDefaultState();
+        const p = JSON.parse(raw);
+        const def = makeDefaultState();
+        return {
+          ...def,
+          ...p,
+          settings: { ...def.settings, ...(p.settings || {}) },
+          plans: { ...def.plans, ...(p.plans || {}) },
+          incomes: Array.isArray(p.incomes) ? p.incomes : [],
+          expenses: Array.isArray(p.expenses) ? p.expenses : [],
+          debtPayments: Array.isArray(p.debtPayments) ? p.debtPayments : [],
+        };
+      } catch {
+        return makeDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let modalKind = null;
+    let toastTimer = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function applyTheme() {
+      if (state.theme === 'auto') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', state.theme);
+      }
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function eur(n) {
+      const r = Math.round(Number(n || 0) * 100) / 100;
+      const str = Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/\.?0+$/, '');
+      return `${str.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} €`;
+    }
+
+    function curMonth() {
+      return MONTHS.find((m) => m.id === state.monthId) || MONTHS[0];
+    }
+
+    function getPlan(mId) {
+      if (!state.plans[mId]) state.plans[mId] = { food: 180, debt: mId === '2027-01' ? 0 : 175, save: 0 };
+      return state.plans[mId];
+    }
+
+    function fixedItemsFor(mId) {
+      const s = state.settings;
+      const items = [];
+      if (mId === '2027-01') {
+        if (s.janCredit > 0) items.push({ label: 'Кредит', value: s.janCredit, color: 'var(--c-debt)' });
+        if (s.janMom > 0) items.push({ label: 'Подарок / ДР', value: s.janMom, color: 'var(--c-gift)' });
+      }
+      if (s.sim > 0) items.push({ label: 'Симка', value: s.sim, color: 'var(--c-sim)' });
+      return items;
+    }
+
+    function fixedTotalFor(mId) {
+      return fixedItemsFor(mId).reduce((a, i) => a + i.value, 0);
+    }
+
+    function extraBudgetFor(mId) {
+      return state.incomes.filter((i) => i.monthId === mId && i.target === 'budget').reduce((a, i) => a + Number(i.amount || 0), 0);
+    }
+    function extraDebtTotal() {
+      return state.incomes.filter((i) => i.target === 'debt').reduce((a, i) => a + Number(i.amount || 0), 0);
+    }
+    function extraSaveTotal() {
+      return state.incomes.filter((i) => i.target === 'save').reduce((a, i) => a + Number(i.amount || 0), 0);
+    }
+    function debtPaidTotal() {
+      return state.debtPayments.reduce((a, p) => a + Number(p.amount || 0), 0) + extraDebtTotal();
+    }
+    function debtRemaining() {
+      return Math.max(0, state.settings.debtTotal - debtPaidTotal());
+    }
+    function savingsPlannedTotal() {
+      return extraSaveTotal() + Object.values(state.plans).reduce((a, p) => a + Number(p.save || 0), 0);
+    }
+    function expensesFor(mId, cat) {
+      return state.expenses.filter((e) => e.monthId === mId && (!cat || e.cat === cat)).reduce((a, e) => a + Number(e.amount || 0), 0);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function render() {
+      applyTheme();
+      const m = curMonth();
+      const s = state.settings;
+      const plan = getPlan(m.id);
+
+      document.getElementById('header-sub').textContent = `Доход ${eur(s.salary)} · з/п ${s.payday}-го`;
+
+      const strip = document.getElementById('month-strip');
+      strip.innerHTML = MONTHS.map((mo) =>
+        `<button type="button" data-mid="${mo.id}" class="month-pill ${mo.id === m.id ? 'active' : ''}">${mo.short}</button>`
+      ).join('');
+      strip.querySelectorAll('.month-pill').forEach((b) => {
+        b.addEventListener('click', () => { state.monthId = b.dataset.mid; saveState(); render(); });
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.nav === state.nav);
+      });
+      ['overview', 'expenses', 'income', 'settings'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', state.nav !== v);
+      });
+
+      const fixedItems = fixedItemsFor(m.id);
+      const fixedSum = fixedItems.reduce((a, i) => a + i.value, 0);
+      const extraBud = extraBudgetFor(m.id);
+      const totalIncome = s.salary + extraBud;
+      const free = totalIncome - fixedSum - plan.food - plan.debt - plan.save;
+
+      document.getElementById('hero-month-name').textContent = m.name;
+      const freeEl = document.getElementById('hero-free');
+      freeEl.textContent = eur(free);
+      freeEl.className = `hero-val mono ${free < 0 ? 'text-err' : ''}`;
+
+      document.getElementById('hero-income').textContent = eur(totalIncome);
+      const extraBadge = document.getElementById('hero-extra-badge');
+      if (extraBud > 0) {
+        extraBadge.textContent = `+${eur(extraBud)} доп.`;
+        extraBadge.classList.remove('hidden');
+      } else {
+        extraBadge.classList.add('hidden');
+      }
+
+      const barSegs = [
+        ...fixedItems.map((i) => ({ label: i.label, val: i.value, color: i.color })),
+        { label: 'Еда', val: plan.food, color: 'var(--c-food)' },
+        { label: 'Долг', val: plan.debt, color: 'var(--c-debt)' },
+        { label: 'Копилка', val: plan.save, color: 'var(--c-save)' },
+        { label: 'Себе', val: Math.max(0, free), color: 'var(--c-free)' },
+      ].filter((x) => x.val > 0);
+      const barBase = Math.max(totalIncome, barSegs.reduce((a, x) => a + x.val, 0), 1);
+      document.getElementById('alloc-bar').innerHTML = barSegs
+        .map((x) => `<div class="bar-seg" style="width:${((x.val / barBase) * 100).toFixed(2)}%;background:${x.color}"></div>`).join('');
+      document.getElementById('alloc-legend').innerHTML = barSegs
+        .map((x) => `<span class="legend-item"><span class="dot" style="background:${x.color}"></span>${x.label} ${eur(x.val)}</span>`).join('');
+
+      document.getElementById('kpi-food-day').textContent = eur(plan.food / m.days);
+      document.getElementById('kpi-savings-total').textContent = eur(savingsPlannedTotal());
+      document.getElementById('kpi-spent-month').textContent = eur(expensesFor(m.id));
+
+      document.getElementById('fixed-total').textContent = eur(fixedSum);
+      document.getElementById('fixed-chips').innerHTML = fixedItems.map((i) =>
+        `<span class="fix-chip"><span class="dot" style="background:${i.color}"></span>${i.label}: <strong class="mono">${eur(i.value)}</strong></span>`
+      ).join('') + (m.id === '2027-01' ? `<span class="kpi-label">· долг 0 €</span>` : '');
+
+      const avail = Math.max(100, totalIncome - fixedSum);
+      const slFood = document.getElementById('sl-food');
+      slFood.max = Math.max(260, avail);
+      slFood.value = plan.food;
+      document.getElementById('lbl-food').textContent = eur(plan.food);
+      document.getElementById('lbl-food-sub').textContent = `· ${eur(plan.food / m.days)}/д`;
+
+      const remDebt = debtRemaining();
+      const slDebt = document.getElementById('sl-debt');
+      slDebt.max = Math.max(320, Math.min(remDebt || 320, avail));
+      slDebt.value = plan.debt;
+      document.getElementById('lbl-debt').textContent = eur(plan.debt);
+      document.getElementById('chip-4x').textContent = `4× (${Math.ceil(remDebt / 4)} €)`;
+      document.getElementById('chip-5x').textContent = `5× (${Math.ceil(remDebt / 5)} €)`;
+      document.getElementById('debt-slider-note').textContent = m.id === '2027-01'
+        ? 'В январе обычно 0 €, но если придёт доп. доход — можно кинуть часть.'
+        : (plan.debt > 0 && remDebt > 0
+            ? `При ${eur(plan.debt)}/мес закроешь остаток ${eur(remDebt)} за ${Math.ceil(remDebt / plan.debt)} мес.`
+            : (remDebt === 0 ? 'Долг полностью закрыт!' : 'Пауза по долгу в этом месяце'));
+
+      const slSave = document.getElementById('sl-save');
+      slSave.max = Math.max(250, avail);
+      slSave.value = plan.save;
+      document.getElementById('lbl-save').textContent = eur(plan.save);
+
+      const ob = document.getElementById('overbudget-alert');
+      if (free < 0) {
+        document.getElementById('overbudget-text').textContent = `Перебор бюджета на ${eur(Math.abs(free))}`;
+        ob.classList.remove('hidden');
+      } else {
+        ob.classList.add('hidden');
+      }
+
+      const paid = debtPaidTotal();
+      const dPct = s.debtTotal > 0 ? Math.min(100, (paid / s.debtTotal) * 100) : 100;
+      document.getElementById('debt-goal-lbl').textContent = eur(s.debtTotal);
+      document.getElementById('debt-paid-lbl').textContent = eur(paid);
+      document.getElementById('debt-left-lbl').textContent = eur(remDebt);
+      document.getElementById('debt-prog-bar').style.width = `${dPct.toFixed(1)}%`;
+
+      const stEl = document.getElementById('debt-status-text');
+      if (remDebt === 0) {
+        stEl.textContent = 'Долг полностью погашен ✓';
+        stEl.className = 'card-sub text-ok';
+      } else {
+        const plannedSum = (state.plans['2027-02'].debt || 0) + (state.plans['2027-03'].debt || 0) + (state.plans['2027-04'].debt || 0) + (state.plans['2027-05'].debt || 0);
+        const leftAfterMay = Math.max(0, remDebt - plannedSum);
+        if (leftAfterMay === 0) {
+          stEl.textContent = 'По плану долг закроется до лета ✓';
+          stEl.className = 'card-sub text-ok';
+        } else {
+          stEl.textContent = `К лету останется ${eur(leftAfterMay)} (нужно ~${Math.ceil(remDebt / 4)} €/мес)`;
+          stEl.className = 'card-sub text-warn';
+        }
+      }
+
+      let running = remDebt;
+      document.getElementById('debt-timeline').innerHTML = MONTHS.slice(1).map((mo) => {
+        const p = Number(getPlan(mo.id).debt || 0);
+        running = Math.max(0, running - p);
+        const done = running === 0;
+        return `<div class="tl-cell ${done ? 'done' : ''}">
+          <div class="muted">${mo.short}</div>
+          <div class="tl-val mono ${done ? 'text-ok' : ''}">${done ? '0 € ✓' : eur(running)}</div>
+          <div class="muted">−${p}</div>
+        </div>`;
+      }).join('');
+
+      // EXPENSES
+      document.getElementById('exp-month-name').textContent = m.name;
+      const bMap = {
+        food: plan.food,
+        free: Math.max(0, free),
+        sim: s.sim,
+        fixed: m.id === '2027-01' ? (s.janCredit + s.janMom) : 0,
+      };
+      document.getElementById('exp-cat-bars').innerHTML = EXP_CATS
+        .filter((c) => bMap[c.key] > 0 || expensesFor(m.id, c.key) > 0)
+        .map((c) => {
+          const b = bMap[c.key] || 0;
+          const sp = expensesFor(m.id, c.key);
+          const left = b - sp;
+          const pct = b > 0 ? Math.min(100, (sp / b) * 100) : (sp > 0 ? 100 : 0);
+          return `<div>
+            <div class="slider-row" style="margin-bottom:5px">
+              <span style="font-weight:600">${c.label}</span>
+              <span class="mono ${left < 0 ? 'text-err' : 'muted'}">${eur(sp)} / ${eur(b)} · ${left < 0 ? `перерасход ${eur(Math.abs(left))}` : `ост. ${eur(left)}`}</span>
+            </div>
+            <div class="bar-track thin"><div class="bar-seg" style="width:${pct.toFixed(1)}%;background:${left < 0 ? 'var(--error)' : c.color}"></div></div>
+          </div>`;
+        }).join('');
+
+      const mExps = state.expenses.filter((e) => e.monthId === m.id).slice().reverse();
+      const catMap = Object.fromEntries(EXP_CATS.map((c) => [c.key, c]));
+      document.getElementById('exp-list').innerHTML = mExps.length === 0
+        ? `<p class="empty">Трат за ${m.name} пока нет. Нажми «− Трата», чтобы записать.</p>`
+        : mExps.map((e) => {
+            const cat = catMap[e.cat] || { label: e.cat, color: 'var(--muted)' };
+            return `<div class="list-row">
+              <div class="list-main">
+                <span class="dot" style="background:${cat.color}"></span>
+                <div style="min-width:0">
+                  <div class="list-title">${esc(e.note || cat.label)}</div>
+                  <div class="list-sub">${cat.label} · ${esc(e.date)}</div>
+                </div>
+              </div>
+              <div class="list-right">
+                <strong class="mono">−${eur(e.amount)}</strong>
+                <button type="button" data-del-exp="${e.id}" class="del-btn">✕</button>
+              </div>
+            </div>`;
+          }).join('');
+      document.querySelectorAll('[data-del-exp]').forEach((b) => {
+        b.addEventListener('click', () => { state.expenses = state.expenses.filter((x) => x.id !== b.dataset.delExp); saveState(); render(); });
+      });
+
+      // INCOME
+      document.getElementById('inc-stat-month').textContent = eur(extraBud);
+      document.getElementById('inc-stat-debt').textContent = eur(extraDebtTotal());
+      document.getElementById('inc-stat-all').textContent = eur(state.incomes.reduce((a, i) => a + Number(i.amount || 0), 0));
+
+      const tLbl = { budget: 'В бюджет месяца', debt: 'Сразу в долг', save: 'В копилку' };
+      const incList = state.incomes.slice().reverse();
+      document.getElementById('inc-list').innerHTML = incList.length === 0
+        ? `<p class="empty">Доп. поступлений пока нет. Нажми «+ Доход», когда придут деньги сверху.</p>`
+        : incList.map((i) => {
+            const mo = MONTHS.find((x) => x.id === i.monthId);
+            return `<div class="list-row">
+              <div style="min-width:0">
+                <div class="list-title">${esc(i.note || 'Доп. доход')}</div>
+                <div class="list-sub">${tLbl[i.target] || ''} · ${mo ? mo.short : ''} · ${esc(i.date)}</div>
+              </div>
+              <div class="list-right">
+                <strong class="mono text-ok">+${eur(i.amount)}</strong>
+                <button type="button" data-del-inc="${i.id}" class="del-btn">✕</button>
+              </div>
+            </div>`;
+          }).join('');
+      document.querySelectorAll('[data-del-inc]').forEach((b) => {
+        b.addEventListener('click', () => { state.incomes = state.incomes.filter((x) => x.id !== b.dataset.delInc); saveState(); render(); });
+      });
+
+      const dpList = state.debtPayments.slice().reverse();
+      document.getElementById('debt-payments-list').innerHTML = dpList.length === 0
+        ? `<p class="empty">Внесённых платежей пока нет.</p>`
+        : dpList.map((p) => `<div class="list-row">
+            <div style="min-width:0">
+              <div class="list-title">${esc(p.note || 'Платёж по долгу')}</div>
+              <div class="list-sub">${esc(p.date)}</div>
+            </div>
+            <div class="list-right">
+              <strong class="mono text-ok">${eur(p.amount)}</strong>
+              <button type="button" data-del-dp="${p.id}" class="del-btn">✕</button>
+            </div>
+          </div>`).join('');
+      document.querySelectorAll('[data-del-dp]').forEach((b) => {
+        b.addEventListener('click', () => { state.debtPayments = state.debtPayments.filter((x) => x.id !== b.dataset.delDp); saveState(); render(); });
+      });
+
+      // SETTINGS
+      document.getElementById('set-salary').value = s.salary;
+      document.getElementById('set-sim').value = s.sim;
+      document.getElementById('set-debt').value = s.debtTotal;
+      document.getElementById('set-payday').value = s.payday;
+      document.getElementById('set-credit').value = s.janCredit;
+      document.getElementById('set-mom').value = s.janMom;
+      document.querySelectorAll('.theme-pill').forEach((b) => {
+        b.classList.toggle('active', b.dataset.theme === state.theme);
+      });
+    }
+
+    function openModal(kind) {
+      modalKind = kind;
+      const backdrop = document.getElementById('modal-backdrop');
+      const title = document.getElementById('modal-title');
+      const catWrap = document.getElementById('m-cat-wrap');
+      const catLabel = document.getElementById('m-cat-label');
+      const catSel = document.getElementById('m-cat');
+      const note = document.getElementById('m-note');
+      const amt = document.getElementById('m-amount');
+
+      amt.value = '';
+      note.value = '';
+
+      if (kind === 'income') {
+        title.textContent = 'Добавить доп. доход';
+        catWrap.classList.remove('hidden');
+        catLabel.textContent = 'Куда направить?';
+        catSel.innerHTML = `
+          <option value="budget">В бюджет месяца (${curMonth().name})</option>
+          <option value="debt">Сразу в долг (осталось ${eur(debtRemaining())})</option>
+          <option value="save">В копилку</option>`;
+        note.placeholder = 'Например: подработка, подарок, кэшбек';
+      } else if (kind === 'expense') {
+        title.textContent = `Записать трату (${curMonth().name})`;
+        catWrap.classList.remove('hidden');
+        catLabel.textContent = 'Категория';
+        catSel.innerHTML = EXP_CATS.map((c) => `<option value="${c.key}">${c.label}</option>`).join('');
+        note.placeholder = 'Например: продукты, кофе, проезд';
+      } else if (kind === 'debt') {
+        title.textContent = 'Внести платёж по долгу';
+        catWrap.classList.add('hidden');
+        amt.value = getPlan(state.monthId).debt || Math.min(175, debtRemaining()) || '';
+        note.placeholder = 'Например: перевод за февраль';
+      }
+
+      backdrop.classList.remove('hidden');
+      setTimeout(() => amt.focus(), 60);
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      modalKind = null;
+    }
+
+    document.getElementById('open-inc-btn').addEventListener('click', () => openModal('income'));
+    document.getElementById('inc-add-inline').addEventListener('click', () => openModal('income'));
+    document.getElementById('open-exp-btn').addEventListener('click', () => openModal('expense'));
+    document.getElementById('exp-add-inline').addEventListener('click', () => openModal('expense'));
+    document.getElementById('pay-debt-btn').addEventListener('click', () => openModal('debt'));
+    document.getElementById('debt-pay-inline').addEventListener('click', () => openModal('debt'));
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    document.getElementById('modal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amount = Math.round(Number(document.getElementById('m-amount').value) * 100) / 100;
+      const note = document.getElementById('m-note').value.trim();
+      const cat = document.getElementById('m-cat').value;
+      if (!amount || amount <= 0) return;
+      const date = new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+      if (modalKind === 'income') {
+        state.incomes.push({ id, monthId: state.monthId, amount, target: cat, note, date });
+        showToast(`+${eur(amount)} добавлено`);
+      } else if (modalKind === 'expense') {
+        state.expenses.push({ id, monthId: state.monthId, amount, cat, note, date });
+        showToast(`−${eur(amount)} записано`);
+      } else if (modalKind === 'debt') {
+        state.debtPayments.push({ id, monthId: state.monthId, amount, note, date });
+        showToast(`Платёж ${eur(amount)} внесён`);
+      }
+
+      saveState();
+      closeModal();
+      render();
+    });
+
+    document.querySelectorAll('.nav-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.nav = b.dataset.nav;
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.getElementById('sl-food').addEventListener('input', (e) => {
+      getPlan(state.monthId).food = Number(e.target.value);
+      saveState();
+      render();
+    });
+    document.getElementById('sl-debt').addEventListener('input', (e) => {
+      getPlan(state.monthId).debt = Number(e.target.value);
+      saveState();
+      render();
+    });
+    document.getElementById('sl-save').addEventListener('input', (e) => {
+      getPlan(state.monthId).save = Number(e.target.value);
+      saveState();
+      render();
+    });
+
+    document.getElementById('chip-4x').addEventListener('click', () => {
+      getPlan(state.monthId).debt = Math.ceil(debtRemaining() / 4);
+      saveState();
+      render();
+    });
+    document.getElementById('chip-5x').addEventListener('click', () => {
+      getPlan(state.monthId).debt = Math.ceil(debtRemaining() / 5);
+      saveState();
+      render();
+    });
+
+    document.getElementById('auto-fit-btn').addEventListener('click', () => {
+      const m = curMonth();
+      const plan = getPlan(m.id);
+      const totalIncome = state.settings.salary + extraBudgetFor(m.id);
+      let over = (fixedTotalFor(m.id) + plan.food + plan.debt + plan.save) - totalIncome;
+      for (const k of ['save', 'debt', 'food']) {
+        if (over <= 0) break;
+        const take = Math.min(plan[k], over);
+        plan[k] -= take;
+        over -= take;
+      }
+      saveState();
+      render();
+    });
+
+    const bindSet = (id, key, min = 0, max = 100000) => {
+      document.getElementById(id).addEventListener('change', (e) => {
+        state.settings[key] = Math.min(max, Math.max(min, Math.round(Number(e.target.value) || 0)));
+        saveState();
+        render();
+      });
+    };
+    bindSet('set-salary', 'salary');
+    bindSet('set-sim', 'sim');
+    bindSet('set-debt', 'debtTotal');
+    bindSet('set-payday', 'payday', 1, 31);
+    bindSet('set-credit', 'janCredit');
+    bindSet('set-mom', 'janMom');
+
+    document.querySelectorAll('.theme-pill').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.theme = b.dataset.theme;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById('copy-summary-btn').addEventListener('click', async () => {
+      const m = curMonth();
+      const p = getPlan(m.id);
+      const totalInc = state.settings.salary + extraBudgetFor(m.id);
+      const fSum = fixedTotalFor(m.id);
+      const free = totalInc - fSum - p.food - p.debt - p.save;
+      const text = [
+        `Бюджет (${m.name})`,
+        `Доход: ${eur(totalInc)}`,
+        `Обязательные: ${eur(fSum)}`,
+        `Еда: ${eur(p.food)} (${eur(p.food / m.days)}/д)`,
+        `Долг (план): ${eur(p.debt)}`,
+        `В копилку: ${eur(p.save)}`,
+        `Свободно себе: ${eur(free)}`,
+        `Остаток долга: ${eur(debtRemaining())} из ${eur(state.settings.debtTotal)}`,
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Сводка скопирована');
+      } catch {
+        showToast('Не удалось скопировать');
+      }
+    });
+
+    document.getElementById('reset-all-btn').addEventListener('click', () => {
+      document.getElementById('confirm-backdrop').classList.remove('hidden');
+    });
+    document.getElementById('confirm-cancel').addEventListener('click', () => {
+      document.getElementById('confirm-backdrop').classList.add('hidden');
+    });
+    document.getElementById('confirm-ok').addEventListener('click', () => {
+      state = makeDefaultState();
+      saveState();
+      document.getElementById('confirm-backdrop').classList.add('hidden');
+      render();
+      showToast('Данные сброшены');
+    });
+    document.getElementById('confirm-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'confirm-backdrop') document.getElementById('confirm-backdrop').classList.add('hidden');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
