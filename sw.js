@@ -1,4 +1,4 @@
-const CACHE = 'my-finance-v1';
+const CACHE = 'my-finance-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -25,18 +25,22 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
+  const url = event.request.url;
+  if (url.endsWith('/') || url.includes('index.html')) {
+    event.respondWith(
+      fetch(event.request)
         .then((resp) => {
-          if (resp && resp.status === 200 && resp.type === 'basic') {
+          if (resp && resp.status === 200) {
             const clone = resp.clone();
             caches.open(CACHE).then((cache) => cache.put(event.request, clone));
           }
           return resp;
         })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
 });

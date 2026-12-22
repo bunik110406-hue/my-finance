@@ -119,11 +119,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
-    .title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-    .subtitle { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+    .subtitle { margin: 2px 0 0; font-size: 12px; color: var(--muted); white-space: nowrap; }
     .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .nowrap { white-space: nowrap; flex-shrink: 0; }
 
     /* Buttons */
     button {
@@ -139,15 +140,17 @@
     .btn-primary {
       background: var(--primary);
       color: var(--primary-fg);
-      padding: 9px 13px;
+      padding: 8px 11px;
       border-radius: 12px;
+      white-space: nowrap;
     }
     .btn-secondary {
       background: var(--secondary);
       color: var(--fg);
       border: 1px solid var(--border);
-      padding: 9px 12px;
+      padding: 8px 10px;
       border-radius: 12px;
+      white-space: nowrap;
     }
     .btn-danger-outline {
       background: transparent;
@@ -412,6 +415,59 @@
       color: var(--primary-fg);
       border-color: var(--primary);
     }
+    .fix-edit-row {
+      display: grid;
+      grid-template-columns: 1fr 78px 28px;
+      gap: 6px;
+      align-items: center;
+    }
+    .fix-edit-row input {
+      padding: 8px 10px;
+      font-size: 14px;
+      border-radius: 10px;
+    }
+    .fix-scope-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .fix-scope-row select {
+      width: auto;
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .fix-item-block {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .fix-item-block:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+    .color-dots {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .color-dot-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      padding: 0;
+    }
+    .color-dot-btn.active {
+      border-color: var(--fg);
+      transform: scale(1.1);
+    }
+    .fix-chip {
+      cursor: pointer;
+    }
 
     /* Bottom Navigation */
     nav.bottom-nav {
@@ -536,11 +592,11 @@
 
         <div class="kpi-grid">
           <div>
-            <div class="kpi-label">Еда / день</div>
+            <div class="kpi-label"><span id="kpi-food-lbl">Еда</span> / день</div>
             <div id="kpi-food-day" class="kpi-val mono">5.8 €</div>
           </div>
           <div>
-            <div class="kpi-label">В копилке</div>
+            <div class="kpi-label" id="kpi-save-lbl">Копилка</div>
             <div id="kpi-savings-total" class="kpi-val mono text-ok">0 €</div>
           </div>
           <div class="text-right">
@@ -551,9 +607,12 @@
       </section>
 
       <section class="card">
-        <div class="card-head">
+        <div class="card-head" style="align-items:center">
           <h2 class="card-title">Обязательные в этом месяце</h2>
-          <span id="fixed-total" class="kpi-label mono">310 €</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+            <span id="fixed-total" class="kpi-label mono nowrap" style="font-weight:700">310 €</span>
+            <button id="add-fixed-quick-btn" type="button" class="btn-chip nowrap">+ Пункт</button>
+          </div>
         </div>
         <div id="fixed-chips" class="chips-wrap"></div>
       </section>
@@ -561,24 +620,24 @@
       <section class="card">
         <div class="card-head">
           <h2 class="card-title">Распределение ползунками</h2>
-          <span class="kpi-label">Автосохранение</span>
+          <span class="kpi-label nowrap">Автосохранение</span>
         </div>
 
         <div class="slider-block">
           <div class="slider-row">
-            <span class="slider-label"><span class="dot" style="background:var(--c-food)"></span>Еда</span>
-            <span class="mono"><strong id="lbl-food" class="slider-val">180 €</strong> <span id="lbl-food-sub" class="muted">· 5.8 €/д</span></span>
+            <span class="slider-label"><span class="dot" style="background:var(--c-food)"></span><span id="sl-food-lbl">Еда</span></span>
+            <span class="mono nowrap"><strong id="lbl-food" class="slider-val">180 €</strong> <span id="lbl-food-sub" class="muted">· 5.8 €/д</span></span>
           </div>
           <input id="sl-food" type="range" min="80" max="320" step="1" value="180" style="--thumb:var(--c-food)" />
         </div>
 
         <div class="slider-block">
           <div class="slider-row">
-            <span class="slider-label"><span class="dot" style="background:var(--c-debt)"></span>Отдать в долг</span>
-            <div style="display:flex;align-items:center;gap:5px">
+            <span class="slider-label"><span class="dot" style="background:var(--c-debt)"></span><span id="sl-debt-lbl">Долг</span></span>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
               <button type="button" id="chip-4x" class="btn-chip">4×</button>
               <button type="button" id="chip-5x" class="btn-chip">5×</button>
-              <strong id="lbl-debt" class="slider-val mono">0 €</strong>
+              <strong id="lbl-debt" class="slider-val mono nowrap">0 €</strong>
             </div>
           </div>
           <input id="sl-debt" type="range" min="0" max="350" step="5" value="0" style="--thumb:var(--c-debt)" />
@@ -587,8 +646,8 @@
 
         <div class="slider-block">
           <div class="slider-row">
-            <span class="slider-label"><span class="dot" style="background:var(--c-save)"></span>В копилку (план)</span>
-            <strong id="lbl-save" class="slider-val mono">0 €</strong>
+            <span class="slider-label"><span class="dot" style="background:var(--c-save)"></span><span id="sl-save-lbl">Копилка</span> (план)</span>
+            <strong id="lbl-save" class="slider-val mono nowrap">0 €</strong>
           </div>
           <input id="sl-save" type="range" min="0" max="300" step="5" value="0" style="--thumb:var(--c-save)" />
         </div>
@@ -602,7 +661,7 @@
       <section class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Долг — <span id="debt-goal-lbl">700 €</span></h2>
+            <h2 class="card-title"><span id="debt-card-lbl">Долг</span> — <span id="debt-goal-lbl" class="nowrap">700 €</span></h2>
             <p id="debt-status-text" class="card-sub">Нужно закрыть до лета (1 июня)</p>
           </div>
           <button id="pay-debt-btn" type="button" class="btn-secondary">Внести платёж</button>
@@ -660,7 +719,7 @@
             <div id="inc-stat-month" class="kpi-val mono text-ok">0 €</div>
           </div>
           <div>
-            <div class="kpi-label">Ушло в долг</div>
+            <div class="kpi-label">В <span id="inc-stat-debt-lbl">долг</span></div>
             <div id="inc-stat-debt" class="kpi-val mono">0 €</div>
           </div>
           <div class="text-right">
@@ -677,7 +736,7 @@
 
       <section class="card">
         <div class="card-head">
-          <h3 class="card-title">Платежи по долгу</h3>
+          <h3 class="card-title">Платежи: <span id="dp-card-lbl">Долг</span></h3>
           <button id="debt-pay-inline" type="button" class="btn-chip">+ Внести</button>
         </div>
         <div id="debt-payments-list" class="list"></div>
@@ -692,26 +751,41 @@
           <label class="field">Зарплата (€)
             <input id="set-salary" type="number" min="0" step="1" class="mono" />
           </label>
-          <label class="field">Симка / мес (€)
-            <input id="set-sim" type="number" min="0" step="1" class="mono" />
-          </label>
-          <label class="field">Всего долг (€)
-            <input id="set-debt" type="number" min="0" step="1" class="mono" />
-          </label>
           <label class="field">День зарплаты
             <input id="set-payday" type="number" min="1" max="31" step="1" class="mono" />
           </label>
+          <label class="field" style="grid-column:1 / -1"><span id="set-debt-lbl">Цель / долг (€)</span>
+            <input id="set-debt" type="number" min="0" step="1" class="mono" />
+          </label>
         </div>
-        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px">
-          <div class="kpi-label" style="font-weight:600">Разовые траты в январе</div>
-          <div class="form-grid">
-            <label class="field">Кредит (€)
-              <input id="set-credit" type="number" min="0" step="1" class="mono" />
-            </label>
-            <label class="field">Подарок / ДР (€)
-              <input id="set-mom" type="number" min="0" step="1" class="mono" />
-            </label>
+      </section>
+
+      <section class="card">
+        <div class="card-head" style="align-items:center">
+          <div>
+            <h2 class="card-title">Пункты обязательных трат</h2>
+            <p class="card-sub">Переименовывай, меняй суммы, добавляй и удаляй</p>
           </div>
+          <button id="add-fixed-set-btn" type="button" class="btn-primary">+ Пункт</button>
+        </div>
+        <div id="settings-fixed-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Названия категорий</h2>
+        <div class="form-grid">
+          <label class="field">Категория «Еда»
+            <input id="lbl-in-food" type="text" placeholder="Еда" />
+          </label>
+          <label class="field">Категория «Долг»
+            <input id="lbl-in-debt" type="text" placeholder="Долг" />
+          </label>
+          <label class="field">Категория «Копилка»
+            <input id="lbl-in-save" type="text" placeholder="Копилка" />
+          </label>
+          <label class="field">Остаток / личное
+            <input id="lbl-in-free" type="text" placeholder="Личное / мелочи" />
+          </label>
         </div>
       </section>
 
@@ -754,7 +828,7 @@
     </div>
   </nav>
 
-  <!-- Modal -->
+  <!-- Modal: Income / Expense / Debt -->
   <div id="modal-backdrop" class="backdrop hidden">
     <div class="sheet">
       <div class="sheet-head">
@@ -773,6 +847,35 @@
           <input id="m-note" type="text" placeholder="Например: подработка, продукты" />
         </label>
         <button type="submit" class="btn-primary btn-full">Сохранить</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Fixed Item -->
+  <div id="fix-backdrop" class="backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="fix-modal-title" class="sheet-title">Новый пункт</h3>
+        <button id="fix-close" type="button" class="btn-chip">Закрыть</button>
+      </div>
+      <form id="fix-form" class="sheet-form">
+        <label class="field">Название пункта
+          <input id="fx-label" type="text" required placeholder="Например: Мечта, Интернет, Подписка" />
+        </label>
+        <div class="form-grid">
+          <label class="field">Сумма (€)
+            <input id="fx-amount" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="200" class="mono" />
+          </label>
+          <label class="field">Когда действует
+            <select id="fx-scope"></select>
+          </label>
+        </div>
+        <div class="field">
+          <span>Цвет</span>
+          <div id="fx-colors" class="color-dots"></div>
+        </div>
+        <button type="submit" class="btn-primary btn-full">Сохранить пункт</button>
+        <button id="fx-delete-btn" type="button" class="btn-danger-outline hidden">Удалить этот пункт</button>
       </form>
     </div>
   </div>
@@ -802,12 +905,25 @@
       { id: '2027-05', short: 'Май', name: 'май',     days: 31 },
     ];
 
-    const EXP_CATS = [
-      { key: 'food',  label: 'Еда',             color: 'var(--c-food)' },
-      { key: 'free',  label: 'Личное / мелочи', color: 'var(--c-free)' },
-      { key: 'sim',   label: 'Симка',           color: 'var(--c-sim)' },
-      { key: 'fixed', label: 'Кредит / ДР',     color: 'var(--c-gift)' },
-    ];
+    const COLORS = ['var(--c-debt)', 'var(--c-gift)', 'var(--c-sim)', 'var(--c-food)', 'var(--c-save)', 'var(--c-free)'];
+
+    const DEFAULT_LABELS = {
+      food: 'Еда',
+      debt: 'Долг',
+      save: 'Копилка',
+      free: 'Личное / мелочи',
+    };
+
+    function makeDefaultFixed(s) {
+      const credit = s && Number.isFinite(s.janCredit) ? s.janCredit : 200;
+      const mom = s && Number.isFinite(s.janMom) ? s.janMom : 100;
+      const sim = s && Number.isFinite(s.sim) ? s.sim : 10;
+      const arr = [];
+      if (credit > 0) arr.push({ id: 'fix-credit', label: 'Кредит', amount: credit, scope: '2027-01', color: 'var(--c-debt)' });
+      if (mom > 0) arr.push({ id: 'fix-mom', label: 'Подарок / ДР', amount: mom, scope: '2027-01', color: 'var(--c-gift)' });
+      if (sim > 0) arr.push({ id: 'fix-sim', label: 'Симка', amount: sim, scope: 'all', color: 'var(--c-sim)' });
+      return arr;
+    }
 
     function makeDefaultState() {
       return {
@@ -816,12 +932,11 @@
         theme: 'auto',
         settings: {
           salary: 506,
-          sim: 10,
           debtTotal: 700,
           payday: 31,
-          janCredit: 200,
-          janMom: 100,
         },
+        labels: { ...DEFAULT_LABELS },
+        fixedItems: makeDefaultFixed(),
         plans: {
           '2027-01': { food: 180, debt: 0,   save: 0 },
           '2027-02': { food: 180, debt: 175, save: 0 },
@@ -841,10 +956,19 @@
         if (!raw) return makeDefaultState();
         const p = JSON.parse(raw);
         const def = makeDefaultState();
+        const fixedItems = Array.isArray(p.fixedItems)
+          ? p.fixedItems
+          : makeDefaultFixed(p.settings || {});
         return {
           ...def,
           ...p,
-          settings: { ...def.settings, ...(p.settings || {}) },
+          settings: {
+            salary: p.settings?.salary ?? def.settings.salary,
+            debtTotal: p.settings?.debtTotal ?? def.settings.debtTotal,
+            payday: p.settings?.payday ?? def.settings.payday,
+          },
+          labels: { ...DEFAULT_LABELS, ...(p.labels || {}) },
+          fixedItems,
           plans: { ...def.plans, ...(p.plans || {}) },
           incomes: Array.isArray(p.incomes) ? p.incomes : [],
           expenses: Array.isArray(p.expenses) ? p.expenses : [],
@@ -857,6 +981,8 @@
 
     let state = loadState();
     let modalKind = null;
+    let editingFixId = null;
+    let editingFixColor = COLORS[0];
     let toastTimer = null;
 
     function saveState() {
@@ -864,11 +990,8 @@
     }
 
     function applyTheme() {
-      if (state.theme === 'auto') {
-        document.documentElement.removeAttribute('data-theme');
-      } else {
-        document.documentElement.setAttribute('data-theme', state.theme);
-      }
+      if (state.theme === 'auto') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', state.theme);
     }
 
     function esc(s) {
@@ -881,6 +1004,11 @@
       return `${str.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} €`;
     }
 
+    function lbl(key) {
+      const v = (state.labels && state.labels[key] || '').trim();
+      return v || DEFAULT_LABELS[key] || key;
+    }
+
     function curMonth() {
       return MONTHS.find((m) => m.id === state.monthId) || MONTHS[0];
     }
@@ -891,18 +1019,19 @@
     }
 
     function fixedItemsFor(mId) {
-      const s = state.settings;
-      const items = [];
-      if (mId === '2027-01') {
-        if (s.janCredit > 0) items.push({ label: 'Кредит', value: s.janCredit, color: 'var(--c-debt)' });
-        if (s.janMom > 0) items.push({ label: 'Подарок / ДР', value: s.janMom, color: 'var(--c-gift)' });
-      }
-      if (s.sim > 0) items.push({ label: 'Симка', value: s.sim, color: 'var(--c-sim)' });
-      return items;
+      return state.fixedItems.filter((i) => i.scope === 'all' || i.scope === mId);
     }
 
     function fixedTotalFor(mId) {
-      return fixedItemsFor(mId).reduce((a, i) => a + i.value, 0);
+      return fixedItemsFor(mId).reduce((a, i) => a + Number(i.amount || 0), 0);
+    }
+
+    function getExpCats() {
+      return [
+        { key: 'food',  label: lbl('food'),  color: 'var(--c-food)' },
+        { key: 'free',  label: lbl('free'),  color: 'var(--c-free)' },
+        { key: 'fixed', label: 'Обязательные пункты', color: 'var(--c-gift)' },
+      ];
     }
 
     function extraBudgetFor(mId) {
@@ -924,7 +1053,19 @@
       return extraSaveTotal() + Object.values(state.plans).reduce((a, p) => a + Number(p.save || 0), 0);
     }
     function expensesFor(mId, cat) {
-      return state.expenses.filter((e) => e.monthId === mId && (!cat || e.cat === cat)).reduce((a, e) => a + Number(e.amount || 0), 0);
+      return state.expenses.filter((e) => {
+        if (e.monthId !== mId) return false;
+        if (!cat) return true;
+        // Treat legacy 'sim' expenses under 'fixed' so nothing disappears
+        if (cat === 'fixed') return e.cat === 'fixed' || e.cat === 'sim';
+        return e.cat === cat;
+      }).reduce((a, e) => a + Number(e.amount || 0), 0);
+    }
+
+    function scopeLabel(scope) {
+      if (scope === 'all') return 'Каждый месяц';
+      const mo = MONTHS.find((x) => x.id === scope);
+      return mo ? `Только ${mo.name}` : scope;
     }
 
     function showToast(msg) {
@@ -940,6 +1081,11 @@
       const m = curMonth();
       const s = state.settings;
       const plan = getPlan(m.id);
+      const lFood = lbl('food');
+      const lDebt = lbl('debt');
+      const lSave = lbl('save');
+      const lFree = lbl('free');
+      const expCats = getExpCats();
 
       document.getElementById('header-sub').textContent = `Доход ${eur(s.salary)} · з/п ${s.payday}-го`;
 
@@ -959,10 +1105,21 @@
       });
 
       const fixedItems = fixedItemsFor(m.id);
-      const fixedSum = fixedItems.reduce((a, i) => a + i.value, 0);
+      const fixedSum = fixedItems.reduce((a, i) => a + Number(i.amount || 0), 0);
       const extraBud = extraBudgetFor(m.id);
       const totalIncome = s.salary + extraBud;
       const free = totalIncome - fixedSum - plan.food - plan.debt - plan.save;
+
+      // Dynamic labels
+      document.getElementById('kpi-food-lbl').textContent = lFood;
+      document.getElementById('kpi-save-lbl').textContent = lSave;
+      document.getElementById('sl-food-lbl').textContent = lFood;
+      document.getElementById('sl-debt-lbl').textContent = lDebt;
+      document.getElementById('sl-save-lbl').textContent = lSave;
+      document.getElementById('debt-card-lbl').textContent = lDebt;
+      document.getElementById('inc-stat-debt-lbl').textContent = lDebt.toLowerCase();
+      document.getElementById('dp-card-lbl').textContent = lDebt;
+      document.getElementById('set-debt-lbl').textContent = `Всего «${lDebt}» (€)`;
 
       document.getElementById('hero-month-name').textContent = m.name;
       const freeEl = document.getElementById('hero-free');
@@ -979,26 +1136,38 @@
       }
 
       const barSegs = [
-        ...fixedItems.map((i) => ({ label: i.label, val: i.value, color: i.color })),
-        { label: 'Еда', val: plan.food, color: 'var(--c-food)' },
-        { label: 'Долг', val: plan.debt, color: 'var(--c-debt)' },
-        { label: 'Копилка', val: plan.save, color: 'var(--c-save)' },
+        ...fixedItems.filter((i) => Number(i.amount) > 0).map((i) => ({ label: i.label, val: Number(i.amount), color: i.color || 'var(--c-gift)' })),
+        { label: lFood, val: plan.food, color: 'var(--c-food)' },
+        { label: lDebt, val: plan.debt, color: 'var(--c-debt)' },
+        { label: lSave, val: plan.save, color: 'var(--c-save)' },
         { label: 'Себе', val: Math.max(0, free), color: 'var(--c-free)' },
       ].filter((x) => x.val > 0);
       const barBase = Math.max(totalIncome, barSegs.reduce((a, x) => a + x.val, 0), 1);
       document.getElementById('alloc-bar').innerHTML = barSegs
         .map((x) => `<div class="bar-seg" style="width:${((x.val / barBase) * 100).toFixed(2)}%;background:${x.color}"></div>`).join('');
       document.getElementById('alloc-legend').innerHTML = barSegs
-        .map((x) => `<span class="legend-item"><span class="dot" style="background:${x.color}"></span>${x.label} ${eur(x.val)}</span>`).join('');
+        .map((x) => `<span class="legend-item"><span class="dot" style="background:${x.color}"></span>${esc(x.label)} ${eur(x.val)}</span>`).join('');
 
       document.getElementById('kpi-food-day').textContent = eur(plan.food / m.days);
       document.getElementById('kpi-savings-total').textContent = eur(savingsPlannedTotal());
       document.getElementById('kpi-spent-month').textContent = eur(expensesFor(m.id));
 
       document.getElementById('fixed-total').textContent = eur(fixedSum);
-      document.getElementById('fixed-chips').innerHTML = fixedItems.map((i) =>
-        `<span class="fix-chip"><span class="dot" style="background:${i.color}"></span>${i.label}: <strong class="mono">${eur(i.value)}</strong></span>`
-      ).join('') + (m.id === '2027-01' ? `<span class="kpi-label">· долг 0 €</span>` : '');
+      const chipsEl = document.getElementById('fixed-chips');
+      if (fixedItems.length === 0) {
+        chipsEl.innerHTML = `<span class="kpi-label">Пунктов пока нет — нажми «+ Пункт» выше.</span>`;
+      } else {
+        chipsEl.innerHTML = fixedItems.map((i) =>
+          `<button type="button" data-edit-fix="${esc(i.id)}" class="fix-chip" style="color:var(--fg)">
+            <span class="dot" style="background:${i.color || 'var(--c-gift)'}"></span>
+            <span>${esc(i.label)}:</span>
+            <strong class="mono">${eur(i.amount)}</strong>
+          </button>`
+        ).join('');
+        chipsEl.querySelectorAll('[data-edit-fix]').forEach((b) => {
+          b.addEventListener('click', () => openFixModal(b.dataset.editFix));
+        });
+      }
 
       const avail = Math.max(100, totalIncome - fixedSum);
       const slFood = document.getElementById('sl-food');
@@ -1014,11 +1183,11 @@
       document.getElementById('lbl-debt').textContent = eur(plan.debt);
       document.getElementById('chip-4x').textContent = `4× (${Math.ceil(remDebt / 4)} €)`;
       document.getElementById('chip-5x').textContent = `5× (${Math.ceil(remDebt / 5)} €)`;
-      document.getElementById('debt-slider-note').textContent = m.id === '2027-01'
-        ? 'В январе обычно 0 €, но если придёт доп. доход — можно кинуть часть.'
-        : (plan.debt > 0 && remDebt > 0
+      document.getElementById('debt-slider-note').textContent = remDebt === 0
+        ? `${lDebt}: полностью закрыто!`
+        : (plan.debt > 0
             ? `При ${eur(plan.debt)}/мес закроешь остаток ${eur(remDebt)} за ${Math.ceil(remDebt / plan.debt)} мес.`
-            : (remDebt === 0 ? 'Долг полностью закрыт!' : 'Пауза по долгу в этом месяце'));
+            : 'Пауза в этом месяце');
 
       const slSave = document.getElementById('sl-save');
       slSave.max = Math.max(250, avail);
@@ -1042,13 +1211,13 @@
 
       const stEl = document.getElementById('debt-status-text');
       if (remDebt === 0) {
-        stEl.textContent = 'Долг полностью погашен ✓';
+        stEl.textContent = 'Полностью погашено ✓';
         stEl.className = 'card-sub text-ok';
       } else {
         const plannedSum = (state.plans['2027-02'].debt || 0) + (state.plans['2027-03'].debt || 0) + (state.plans['2027-04'].debt || 0) + (state.plans['2027-05'].debt || 0);
         const leftAfterMay = Math.max(0, remDebt - plannedSum);
         if (leftAfterMay === 0) {
-          stEl.textContent = 'По плану долг закроется до лета ✓';
+          stEl.textContent = 'По плану закроется до лета ✓';
           stEl.className = 'card-sub text-ok';
         } else {
           stEl.textContent = `К лету останется ${eur(leftAfterMay)} (нужно ~${Math.ceil(remDebt / 4)} €/мес)`;
@@ -1073,10 +1242,9 @@
       const bMap = {
         food: plan.food,
         free: Math.max(0, free),
-        sim: s.sim,
-        fixed: m.id === '2027-01' ? (s.janCredit + s.janMom) : 0,
+        fixed: fixedSum,
       };
-      document.getElementById('exp-cat-bars').innerHTML = EXP_CATS
+      document.getElementById('exp-cat-bars').innerHTML = expCats
         .filter((c) => bMap[c.key] > 0 || expensesFor(m.id, c.key) > 0)
         .map((c) => {
           const b = bMap[c.key] || 0;
@@ -1085,7 +1253,7 @@
           const pct = b > 0 ? Math.min(100, (sp / b) * 100) : (sp > 0 ? 100 : 0);
           return `<div>
             <div class="slider-row" style="margin-bottom:5px">
-              <span style="font-weight:600">${c.label}</span>
+              <span style="font-weight:600">${esc(c.label)}</span>
               <span class="mono ${left < 0 ? 'text-err' : 'muted'}">${eur(sp)} / ${eur(b)} · ${left < 0 ? `перерасход ${eur(Math.abs(left))}` : `ост. ${eur(left)}`}</span>
             </div>
             <div class="bar-track thin"><div class="bar-seg" style="width:${pct.toFixed(1)}%;background:${left < 0 ? 'var(--error)' : c.color}"></div></div>
@@ -1093,7 +1261,8 @@
         }).join('');
 
       const mExps = state.expenses.filter((e) => e.monthId === m.id).slice().reverse();
-      const catMap = Object.fromEntries(EXP_CATS.map((c) => [c.key, c]));
+      const catMap = Object.fromEntries(expCats.map((c) => [c.key, c]));
+      catMap.sim = { label: 'Обязательные пункты', color: 'var(--c-sim)' };
       document.getElementById('exp-list').innerHTML = mExps.length === 0
         ? `<p class="empty">Трат за ${m.name} пока нет. Нажми «− Трата», чтобы записать.</p>`
         : mExps.map((e) => {
@@ -1103,7 +1272,7 @@
                 <span class="dot" style="background:${cat.color}"></span>
                 <div style="min-width:0">
                   <div class="list-title">${esc(e.note || cat.label)}</div>
-                  <div class="list-sub">${cat.label} · ${esc(e.date)}</div>
+                  <div class="list-sub">${esc(cat.label)} · ${esc(e.date)}</div>
                 </div>
               </div>
               <div class="list-right">
@@ -1121,7 +1290,7 @@
       document.getElementById('inc-stat-debt').textContent = eur(extraDebtTotal());
       document.getElementById('inc-stat-all').textContent = eur(state.incomes.reduce((a, i) => a + Number(i.amount || 0), 0));
 
-      const tLbl = { budget: 'В бюджет месяца', debt: 'Сразу в долг', save: 'В копилку' };
+      const tLbl = { budget: 'В бюджет месяца', debt: `Сразу в «${lDebt}»`, save: `В «${lSave}»` };
       const incList = state.incomes.slice().reverse();
       document.getElementById('inc-list').innerHTML = incList.length === 0
         ? `<p class="empty">Доп. поступлений пока нет. Нажми «+ Доход», когда придут деньги сверху.</p>`
@@ -1130,7 +1299,7 @@
             return `<div class="list-row">
               <div style="min-width:0">
                 <div class="list-title">${esc(i.note || 'Доп. доход')}</div>
-                <div class="list-sub">${tLbl[i.target] || ''} · ${mo ? mo.short : ''} · ${esc(i.date)}</div>
+                <div class="list-sub">${esc(tLbl[i.target] || '')} · ${mo ? mo.short : ''} · ${esc(i.date)}</div>
               </div>
               <div class="list-right">
                 <strong class="mono text-ok">+${eur(i.amount)}</strong>
@@ -1147,7 +1316,7 @@
         ? `<p class="empty">Внесённых платежей пока нет.</p>`
         : dpList.map((p) => `<div class="list-row">
             <div style="min-width:0">
-              <div class="list-title">${esc(p.note || 'Платёж по долгу')}</div>
+              <div class="list-title">${esc(p.note || `Платёж: ${lDebt}`)}</div>
               <div class="list-sub">${esc(p.date)}</div>
             </div>
             <div class="list-right">
@@ -1161,15 +1330,158 @@
 
       // SETTINGS
       document.getElementById('set-salary').value = s.salary;
-      document.getElementById('set-sim').value = s.sim;
       document.getElementById('set-debt').value = s.debtTotal;
       document.getElementById('set-payday').value = s.payday;
-      document.getElementById('set-credit').value = s.janCredit;
-      document.getElementById('set-mom').value = s.janMom;
+      document.getElementById('lbl-in-food').value = state.labels.food || '';
+      document.getElementById('lbl-in-debt').value = state.labels.debt || '';
+      document.getElementById('lbl-in-save').value = state.labels.save || '';
+      document.getElementById('lbl-in-free').value = state.labels.free || '';
+
+      renderSettingsFixedList();
+
       document.querySelectorAll('.theme-pill').forEach((b) => {
         b.classList.toggle('active', b.dataset.theme === state.theme);
       });
     }
+
+    function renderSettingsFixedList() {
+      const box = document.getElementById('settings-fixed-list');
+      if (state.fixedItems.length === 0) {
+        box.innerHTML = `<p class="empty">Пунктов пока нет. Нажми «+ Пункт», чтобы добавить.</p>`;
+        return;
+      }
+      const scopeOpts = (cur) => [
+        `<option value="all" ${cur === 'all' ? 'selected' : ''}>Каждый месяц</option>`,
+        ...MONTHS.map((mo) => `<option value="${mo.id}" ${cur === mo.id ? 'selected' : ''}>Только ${mo.name}</option>`)
+      ].join('');
+
+      box.innerHTML = state.fixedItems.map((it) => `
+        <div class="fix-item-block">
+          <div class="fix-edit-row">
+            <input type="text" data-fname="${esc(it.id)}" value="${esc(it.label)}" placeholder="Название" />
+            <input type="number" inputmode="decimal" min="0" step="1" class="mono" data-famt="${esc(it.id)}" value="${it.amount}" placeholder="€" />
+            <button type="button" class="del-btn" data-fdel="${esc(it.id)}" aria-label="Удалить">✕</button>
+          </div>
+          <div class="fix-scope-row">
+            <span style="display:inline-flex;align-items:center;gap:6px">
+              <span class="dot" style="background:${it.color || 'var(--c-gift)'}"></span>
+              ${esc(scopeLabel(it.scope))}
+            </span>
+            <select data-fscope="${esc(it.id)}">${scopeOpts(it.scope)}</select>
+          </div>
+        </div>
+      `).join('');
+
+      box.querySelectorAll('[data-fname]').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const it = state.fixedItems.find((x) => x.id === inp.dataset.fname);
+          if (it) { it.label = inp.value.trim() || 'Пункт'; saveState(); render(); }
+        });
+      });
+      box.querySelectorAll('[data-famt]').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const it = state.fixedItems.find((x) => x.id === inp.dataset.famt);
+          if (it) { it.amount = Math.max(0, Math.round((Number(inp.value) || 0) * 100) / 100); saveState(); render(); }
+        });
+      });
+      box.querySelectorAll('[data-fscope]').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          const it = state.fixedItems.find((x) => x.id === sel.dataset.fscope);
+          if (it) { it.scope = sel.value; saveState(); render(); }
+        });
+      });
+      box.querySelectorAll('[data-fdel]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.fixedItems = state.fixedItems.filter((x) => x.id !== btn.dataset.fdel);
+          saveState();
+          render();
+          showToast('Пункт удалён');
+        });
+      });
+    }
+
+    function openFixModal(id = null) {
+      editingFixId = id;
+      const existing = id ? state.fixedItems.find((x) => x.id === id) : null;
+      const title = document.getElementById('fix-modal-title');
+      const lblIn = document.getElementById('fx-label');
+      const amtIn = document.getElementById('fx-amount');
+      const scopeSel = document.getElementById('fx-scope');
+      const delBtn = document.getElementById('fx-delete-btn');
+
+      scopeSel.innerHTML = [
+        `<option value="all">Каждый месяц</option>`,
+        ...MONTHS.map((mo) => `<option value="${mo.id}">Только ${mo.name}</option>`)
+      ].join('');
+
+      if (existing) {
+        title.textContent = 'Изменить пункт';
+        lblIn.value = existing.label;
+        amtIn.value = existing.amount;
+        scopeSel.value = existing.scope || 'all';
+        editingFixColor = existing.color || COLORS[0];
+        delBtn.classList.remove('hidden');
+      } else {
+        title.textContent = 'Новый пункт';
+        lblIn.value = '';
+        amtIn.value = '';
+        scopeSel.value = state.monthId;
+        editingFixColor = COLORS[state.fixedItems.length % COLORS.length];
+        delBtn.classList.add('hidden');
+      }
+
+      renderColorDots();
+      document.getElementById('fix-backdrop').classList.remove('hidden');
+      setTimeout(() => lblIn.focus(), 50);
+    }
+
+    function renderColorDots() {
+      const box = document.getElementById('fx-colors');
+      box.innerHTML = COLORS.map((c) =>
+        `<button type="button" class="color-dot-btn ${editingFixColor === c ? 'active' : ''}" data-col="${c}" style="background:${c}" aria-label="Цвет"></button>`
+      ).join('');
+      box.querySelectorAll('[data-col]').forEach((b) => {
+        b.addEventListener('click', () => { editingFixColor = b.dataset.col; renderColorDots(); });
+      });
+    }
+
+    function closeFixModal() {
+      document.getElementById('fix-backdrop').classList.add('hidden');
+      editingFixId = null;
+    }
+
+    document.getElementById('add-fixed-quick-btn').addEventListener('click', () => openFixModal(null));
+    document.getElementById('add-fixed-set-btn').addEventListener('click', () => openFixModal(null));
+    document.getElementById('fix-close').addEventListener('click', closeFixModal);
+    document.getElementById('fix-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'fix-backdrop') closeFixModal();
+    });
+    document.getElementById('fx-delete-btn').addEventListener('click', () => {
+      if (!editingFixId) return;
+      state.fixedItems = state.fixedItems.filter((x) => x.id !== editingFixId);
+      saveState();
+      closeFixModal();
+      render();
+      showToast('Пункт удалён');
+    });
+    document.getElementById('fix-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const label = document.getElementById('fx-label').value.trim();
+      const amount = Math.max(0, Math.round((Number(document.getElementById('fx-amount').value) || 0) * 100) / 100);
+      const scope = document.getElementById('fx-scope').value;
+      if (!label) return;
+      if (editingFixId) {
+        const it = state.fixedItems.find((x) => x.id === editingFixId);
+        if (it) { it.label = label; it.amount = amount; it.scope = scope; it.color = editingFixColor; }
+        showToast('Пункт обновлён');
+      } else {
+        state.fixedItems.push({ id: `fix-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, label, amount, scope, color: editingFixColor });
+        showToast('Пункт добавлен');
+      }
+      saveState();
+      closeFixModal();
+      render();
+    });
 
     function openModal(kind) {
       modalKind = kind;
@@ -1190,20 +1502,20 @@
         catLabel.textContent = 'Куда направить?';
         catSel.innerHTML = `
           <option value="budget">В бюджет месяца (${curMonth().name})</option>
-          <option value="debt">Сразу в долг (осталось ${eur(debtRemaining())})</option>
-          <option value="save">В копилку</option>`;
+          <option value="debt">Сразу в «${esc(lbl('debt'))}» (осталось ${eur(debtRemaining())})</option>
+          <option value="save">В «${esc(lbl('save'))}»</option>`;
         note.placeholder = 'Например: подработка, подарок, кэшбек';
       } else if (kind === 'expense') {
         title.textContent = `Записать трату (${curMonth().name})`;
         catWrap.classList.remove('hidden');
         catLabel.textContent = 'Категория';
-        catSel.innerHTML = EXP_CATS.map((c) => `<option value="${c.key}">${c.label}</option>`).join('');
+        catSel.innerHTML = getExpCats().map((c) => `<option value="${c.key}">${esc(c.label)}</option>`).join('');
         note.placeholder = 'Например: продукты, кофе, проезд';
       } else if (kind === 'debt') {
-        title.textContent = 'Внести платёж по долгу';
+        title.textContent = `Внести платёж: ${lbl('debt')}`;
         catWrap.classList.add('hidden');
         amt.value = getPlan(state.monthId).debt || Math.min(175, debtRemaining()) || '';
-        note.placeholder = 'Например: перевод за февраль';
+        note.placeholder = 'Например: перевод за месяц';
       }
 
       backdrop.classList.remove('hidden');
@@ -1310,11 +1622,20 @@
       });
     };
     bindSet('set-salary', 'salary');
-    bindSet('set-sim', 'sim');
     bindSet('set-debt', 'debtTotal');
     bindSet('set-payday', 'payday', 1, 31);
-    bindSet('set-credit', 'janCredit');
-    bindSet('set-mom', 'janMom');
+
+    const bindLabel = (id, key) => {
+      document.getElementById(id).addEventListener('change', (e) => {
+        state.labels[key] = e.target.value.trim() || DEFAULT_LABELS[key];
+        saveState();
+        render();
+      });
+    };
+    bindLabel('lbl-in-food', 'food');
+    bindLabel('lbl-in-debt', 'debt');
+    bindLabel('lbl-in-save', 'save');
+    bindLabel('lbl-in-free', 'free');
 
     document.querySelectorAll('.theme-pill').forEach((b) => {
       b.addEventListener('click', () => {
@@ -1328,20 +1649,21 @@
       const m = curMonth();
       const p = getPlan(m.id);
       const totalInc = state.settings.salary + extraBudgetFor(m.id);
-      const fSum = fixedTotalFor(m.id);
+      const fItems = fixedItemsFor(m.id);
+      const fSum = fItems.reduce((a, i) => a + Number(i.amount || 0), 0);
       const free = totalInc - fSum - p.food - p.debt - p.save;
-      const text = [
+      const lines = [
         `Бюджет (${m.name})`,
         `Доход: ${eur(totalInc)}`,
-        `Обязательные: ${eur(fSum)}`,
-        `Еда: ${eur(p.food)} (${eur(p.food / m.days)}/д)`,
-        `Долг (план): ${eur(p.debt)}`,
-        `В копилку: ${eur(p.save)}`,
+        ...fItems.map((i) => `• ${i.label}: ${eur(i.amount)}`),
+        `${lbl('food')}: ${eur(p.food)} (${eur(p.food / m.days)}/д)`,
+        `${lbl('debt')} (план): ${eur(p.debt)}`,
+        `${lbl('save')}: ${eur(p.save)}`,
         `Свободно себе: ${eur(free)}`,
-        `Остаток долга: ${eur(debtRemaining())} из ${eur(state.settings.debtTotal)}`,
-      ].join('\n');
+        `Остаток «${lbl('debt')}»: ${eur(debtRemaining())} из ${eur(state.settings.debtTotal)}`,
+      ];
       try {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(lines.join('\n'));
         showToast('Сводка скопирована');
       } catch {
         showToast('Не удалось скопировать');
